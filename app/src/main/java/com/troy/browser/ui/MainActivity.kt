@@ -406,7 +406,7 @@ class MainActivity : AppCompatActivity() {
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
             safeBrowsingEnabled = prefs.safeBrowsingEnabled
-            geolocationEnabled = false
+            setGeolocationEnabled(false)
             allowFileAccessFromFileURLs = false
             allowUniversalAccessFromFileURLs = false
             cacheMode = if (tab.isPrivate) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
