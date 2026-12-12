@@ -93,6 +93,17 @@ class AdBlocker(private val context: Context, private val prefs: Prefs, private 
     }
 
     fun isAllowedSite(host: String?): Boolean = host != null && matches(allowed, host)
+
+    /**
+     * O host está nas listas de anúncio/rastreador? Usado fora do shouldBlock
+     * para barrar redirecionamento da página principal e pular entradas de
+     * anúncio no histórico ao voltar. Respeita o bloqueador desligado e as
+     * exceções por site.
+     */
+    fun isAdHost(host: String?): Boolean {
+        if (!enabled || host == null || isAllowedSite(host)) return false
+        return matches(adHosts, host) || (trackersEnabled && matches(trackerHosts, host))
+    }
     fun allowedSites(): List<String> = allowed.sorted()
 
     fun setSiteAllowed(host: String, allow: Boolean) {

@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingAfterPermission: (() -> Unit)? = null
     private var readerModeEnabled = false
     private var adVersion = 0
+    private var lastAdRedirectToast = 0L
 
     private val suggestionAdapter = EntryAdapter(onClick = { openInput(it.title) }, onAction = { fillAddress(it.title) })
 
@@ -304,11 +305,22 @@ class MainActivity : AppCompatActivity() {
         val t = current ?: return
         if (t.isHome) return
         val w = t.webView
+        // Procura a página anterior pulando entradas de anúncio e about:blank
+        // que redirecionamentos deixaram no histórico — voltar não pode cair nelas
+        val passo = w?.let { web ->
+            val lista = web.copyBackForwardList()
+            val atual = lista.currentIndex
+            (atual - 1 downTo 0).firstOrNull { i ->
+                val url = lista.getItemAtIndex(i).url
+                !url.isNullOrBlank() && url != "about:blank" && !app.adBlocker.isAdHost(Urls.host(url))
+            }?.minus(atual)
+        }
         when {
-            w != null && w.canGoBack() -> w.goBack()
+            w != null && passo != null -> w.goBackOrForward(passo)
             // Raiz do histórico: fecha a aba e volta pra anterior, em vez de apagar a aba
             tabs.tabs.size > 1 -> closeTab(t)
-            else -> goHome()
+            // Aba única na raiz: fica no site; o botão home continua levando pra inicial
+            else -> Unit
         }
     }
 
@@ -461,6 +473,23 @@ class MainActivity : AppCompatActivity() {
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val u = request.url
+                // Redirecionamento automático (sem toque) da página principal pra
+                // domínio de anúncio: bloqueia pra não trocar o site nem sujar o
+                // histórico — era isso que fazia o voltar cair no link do anúncio
+                if ((u.scheme == "http" || u.scheme == "https") && request.isForMainFrame && !request.hasGesture()) {
+                    val destHost = u.host
+                    val pageHost = Urls.host(tab.url)
+                    if (destHost != null && destHost != pageHost &&
+                        !app.adBlocker.isAllowedSite(pageHost) && app.adBlocker.isAdHost(destHost)
+                    ) {
+                        val agora = System.currentTimeMillis()
+                        if (agora - lastAdRedirectToast > 4000) {
+                            lastAdRedirectToast = agora
+                            UiUtil.toast(this@MainActivity, "Redirecionamento de anúncio bloqueado")
+                        }
+                        return true
+                    }
+                }
                 if (u.scheme == "http" || u.scheme == "https" || u.scheme == "about" || u.scheme == "blob" || u.scheme == "data") return false
                 if (request.isForMainFrame || request.hasGesture()) runCatching {
                     startActivity(Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME).apply { addCategory(Intent.CATEGORY_BROWSABLE); component = null; selector = null })

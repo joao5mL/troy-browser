@@ -45,3 +45,4 @@
 0.0.0.0 px.ads.linkedin.com
 0.0.0.0 beap.gemini.yahoo.com
 0.0.0.0 track.effiliation.com
+0.0.0.0 dstmsz.click
