@@ -67,7 +67,19 @@ class BookmarksActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this).setTitle(bm.title).setItems(opts) { _, i ->
             when (i) {
                 0 -> UiUtil.input2(this, "Editar favorito", "Nome", bm.title, "Endereço", bm.url) { n, u ->
-                    lifecycleScope.launch { dao.update(bm.copy(title = n.ifBlank { bm.title }, url = u.ifBlank { bm.url })) }
+                    lifecycleScope.launch {
+                        val newUrl = u.ifBlank { bm.url }
+                        val existing = dao.findByUrl(newUrl)
+                        if (existing != null && existing.id != bm.id) {
+                            UiUtil.toast(this@BookmarksActivity, "Já existe um favorito com esse endereço")
+                        } else {
+                            runCatching { dao.update(bm.copy(title = n.ifBlank { bm.title }, url = newUrl)) }
+                                .onFailure {
+                                    if (it is kotlinx.coroutines.CancellationException) throw it
+                                    UiUtil.toast(this@BookmarksActivity, "Não foi possível salvar o favorito")
+                                }
+                        }
+                    }
                 }
                 1 -> lifecycleScope.launch { dao.update(bm.copy(isShortcut = !bm.isShortcut)) }
                 2 -> move(bm, -1)

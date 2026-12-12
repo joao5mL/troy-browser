@@ -66,22 +66,28 @@ class HlsDownloader {
         if (pl.segments.isEmpty()) throw DownloadFailure("Manifesto sem segmentos")
         val out = File(base.path + if (pl.isFmp4) ".mp4" else ".ts")
         out.delete()
+        // Temporário de um segmento por vez: retry nunca duplica bytes no arquivo final
+        val segTmp = File(base.parentFile, base.name + ".seg.tmp")
         var bytes = 0L
-        FileOutputStream(out).use { fos ->
-            pl.initUrl?.let { bytes += copyTo(it, fos, item.pageUrl, cookie, ua) }
-            pl.segments.forEachIndexed { i, seg ->
-                currentCoroutineContext().ensureActive()
-                bytes += copyTo(seg.url, fos, item.pageUrl, cookie, ua)
-                val frac = from + (to - from) * (i + 1) / pl.segments.size
-                onProgress((frac * 1000).toInt(), 1000, bytes)
+        try {
+            FileOutputStream(out).use { fos ->
+                pl.initUrl?.let { bytes += copyTo(it, fos, segTmp, item.pageUrl, cookie, ua) }
+                pl.segments.forEachIndexed { i, seg ->
+                    currentCoroutineContext().ensureActive()
+                    bytes += copyTo(seg.url, fos, segTmp, item.pageUrl, cookie, ua)
+                    val frac = from + (to - from) * (i + 1) / pl.segments.size
+                    onProgress((frac * 1000).toInt(), 1000, bytes)
+                }
+                fos.flush(); fos.fd.sync()
             }
-            fos.flush(); fos.fd.sync()
+        } finally {
+            segTmp.delete()
         }
         if (out.length() == 0L) throw DownloadFailure("Nenhum dado de mídia recebido")
         return out
     }
 
-    private fun copyTo(url: String, out: FileOutputStream, referer: String?, cookie: String?, ua: String): Long {
+    private fun copyTo(url: String, out: FileOutputStream, tmp: File, referer: String?, cookie: String?, ua: String): Long {
         repeat(3) { attempt ->
             try {
                 val resp = Net.client.newCall(req(url, referer, cookie, ua)).execute()
@@ -90,15 +96,28 @@ class HlsDownloader {
                     val body = it.body ?: throw DownloadFailure("Segmento vazio")
                     val ct = it.header("Content-Type")?.lowercase().orEmpty()
                     if (ct.startsWith("text/html")) throw DownloadFailure("Segmento retornou HTML (link expirado ou protegido)")
+                    // Baixa o segmento inteiro pro temporário primeiro; só anexa ao
+                    // arquivo final depois de completo, pra retry não duplicar bytes.
                     var n = 0L
-                    body.byteStream().use { input ->
-                        val buf = ByteArray(64 * 1024)
-                        while (true) { val r = input.read(buf); if (r < 0) break; out.write(buf, 0, r); n += r }
+                    FileOutputStream(tmp).use { tfos ->
+                        body.byteStream().use { input ->
+                            val buf = ByteArray(64 * 1024)
+                            while (true) { val r = input.read(buf); if (r < 0) break; tfos.write(buf, 0, r); n += r }
+                        }
                     }
+                    val expected = body.contentLength()
+                    if (expected > 0 && n != expected) {
+                        throw DownloadFailure("Segmento incompleto: $n de $expected bytes", retryable = true)
+                    }
+                    tmp.inputStream().use { input ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) { val r = input.read(buf); if (r < 0) break; out.write(buf, 0, r) }
+                    }
+                    tmp.delete()
                     return n
                 }
-            } catch (e: DownloadFailure) { if (!e.retryable || attempt == 2) throw e }
-            catch (e: java.io.IOException) { if (attempt == 2) throw DownloadFailure("Falha de rede em segmento: ${e.message}", true) }
+            } catch (e: DownloadFailure) { tmp.delete(); if (!e.retryable || attempt == 2) throw e }
+            catch (e: java.io.IOException) { tmp.delete(); if (attempt == 2) throw DownloadFailure("Falha de rede em segmento: ${e.message}", true) }
         }
         throw DownloadFailure("Falha ao baixar segmento")
     }

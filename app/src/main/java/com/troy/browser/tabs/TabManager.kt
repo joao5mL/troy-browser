@@ -45,11 +45,17 @@ class TabManager(private val prefs: Prefs) {
 
     /** Só abas normais são persistidas; abas privadas nunca. */
     fun save() {
+        val saved = _tabs.filter { !it.isPrivate && !it.isHome }
+        // Sem restauração ligada, uma recriação que nasceu na home não pode
+        // apagar a sessão salva anterior com uma lista vazia.
+        if (saved.isEmpty() && !prefs.restoreTabs) return
         val arr = JSONArray()
-        _tabs.filter { !it.isPrivate && !it.isHome }.forEach {
+        saved.forEach {
             arr.put(JSONObject().put("url", it.url).put("title", it.title))
         }
         prefs.savedTabs = arr.toString()
+        val idx = saved.indexOfFirst { it === current }
+        prefs.savedTabIndex = if (idx >= 0) idx else 0
     }
 
     fun restore(): List<Pair<String, String>> = runCatching {

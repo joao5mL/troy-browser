@@ -31,6 +31,7 @@ interface DownloadDao {
     @Insert suspend fun insert(item: DownloadEntity): Long
     @Update suspend fun update(item: DownloadEntity)
     @Query("DELETE FROM downloads WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM downloads WHERE isPrivate = 1") suspend fun privateAll(): List<DownloadEntity>
     @Query("DELETE FROM downloads WHERE isPrivate = 1") suspend fun deletePrivate()
 }
 

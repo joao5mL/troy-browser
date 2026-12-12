@@ -27,6 +27,9 @@ class DownloadEngine(private val speedLimitBytesPerSec: () -> Long) {
         target: File,
         cookie: String?,
         userAgent: String,
+        // Chamado assim que os cabeçalhos chegam, pra persistir Range/etag/total
+        // antes de qualquer pausa (senão a retomada recomeça do zero).
+        onHeaders: suspend (supportsRange: Boolean, etag: String?, total: Long) -> Unit = { _, _, _ -> },
         onProgress: (Progress) -> Unit,
     ): Outcome {
         target.parentFile?.mkdirs()
@@ -89,6 +92,7 @@ class DownloadEngine(private val speedLimitBytesPerSec: () -> Long) {
             }
             val acceptsRange = partial || resp.header("Accept-Ranges")?.contains("bytes", true) == true
             val etag = resp.header("ETag")
+            onHeaders(acceptsRange, etag, total)
 
             var received = resumeFrom
             val raf = RandomAccessFile(target, "rw")

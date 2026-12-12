@@ -96,7 +96,12 @@ class DownloadCenter(
             val cookie = cookies[item.id] ?: runCatching { CookieManager.getInstance().getCookie(item.url) }.getOrNull()
             val ua = Net.USER_AGENT
             if (item.kind == DownloadEntity.KIND_HLS) item = runHls(item, cookie, ua) else item = runFile(item, cookie, ua)
-            finish(item)
+            if (dao.get(item.id) == null) {
+                // Registro removido no meio (ex.: sessão privada encerrada): não publica nada
+                tempFile(item)?.delete()
+                File(MediaStorage.tempDir(context), "hls_${item.id}").deleteRecursively()
+                item.tempPath?.let { File(it).delete() }
+            } else finish(item)
         } catch (e: CancellationException) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 val current = dao.get(item.id)
@@ -125,7 +130,15 @@ class DownloadCenter(
         var startedAt = System.currentTimeMillis()
         while (true) {
             try {
-                val outcome = engine.download(item, tmp, cookie, ua) { p ->
+                val outcome = engine.download(item, tmp, cookie, ua, onHeaders = { range, etag, total ->
+                    // Grava já: pausar nesta primeira tentativa não pode perder a retomada
+                    item = item.copy(
+                        supportsRange = range, etag = etag ?: item.etag,
+                        totalBytes = if (total > 0) total else item.totalBytes,
+                        tempPath = tmp.absolutePath,
+                    )
+                    dao.update(item)
+                }) { p ->
                     val elapsed = (System.currentTimeMillis() - startedAt).coerceAtLeast(1)
                     val eta = if (p.total > 0 && p.bytesPerSec > 0) (p.total - p.received) / p.bytesPerSec else -1
                     publishLive(item, Live(p.received, p.total, p.bytesPerSec, eta))
@@ -281,7 +294,23 @@ class DownloadCenter(
         }
     }
 
-    fun clearPrivate() { scope.launch { dao.deletePrivate() } }
+    /** Encerra a sessão privada: cancela downloads privados, apaga temporários e registros. */
+    fun clearPrivate() {
+        scope.launch {
+            dao.privateAll().forEach { item ->
+                jobs[item.id]?.let { it.cancel(); it.join() }
+                tempFile(item)?.delete()
+                File(MediaStorage.tempDir(context), "hls_${item.id}").deleteRecursively()
+                item.tempPath?.let { File(it).delete() }
+                cookies.remove(item.id)
+                _live.value = _live.value - item.id
+                Notifier.cancel(context, item.id)
+            }
+            dao.deletePrivate()
+            notifyService()
+            schedule()
+        }
+    }
 
     private fun tempFile(item: DownloadEntity): File? = File(MediaStorage.tempDir(context), "dl_${item.id}.part").takeIf { it.exists() }
     private fun tempLength(item: DownloadEntity): Long = tempFile(item)?.length() ?: 0L

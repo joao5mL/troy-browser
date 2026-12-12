@@ -84,6 +84,10 @@ class Prefs(context: Context) {
     var savedTabs: String
         get() = sp.getString("saved_tabs", "[]") ?: "[]"
         set(v) = sp.edit().putString("saved_tabs", v).apply()
+    /** Índice da aba ativa dentro da sessão salva (savedTabs). */
+    var savedTabIndex: Int
+        get() = sp.getInt("saved_tab_index", 0)
+        set(v) = sp.edit().putInt("saved_tab_index", v.coerceAtLeast(0)).apply()
     var filterListUpdatedAt: Long
         get() = sp.getLong("filters_updated", 0)
         set(v) = sp.edit().putLong("filters_updated", v).apply()

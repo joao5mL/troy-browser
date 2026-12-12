@@ -131,7 +131,9 @@ class MainActivity : AppCompatActivity() {
             prefs.restoreOnce = false
             val saved = tabs.restore()
             saved.forEach { tabs.create(false, it.first, select = false).also { t -> t.title = it.second; t.pendingLoad = true } }
-            tabs.tabs.firstOrNull()?.let { tabs.select(it) }
+            // Volta pra aba que estava ativa, não sempre pra primeira
+            val idx = prefs.savedTabIndex.coerceIn(0, maxOf(0, tabs.tabs.lastIndex))
+            tabs.tabs.getOrNull(idx)?.let { tabs.select(it) }
         }
         if (tabs.tabs.isEmpty()) tabs.create(false)
         showTab(tabs.current!!)
@@ -300,13 +302,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun goBack() {
         val t = current ?: return
+        if (t.isHome) return
         val w = t.webView
-        if (w != null && !t.isHome && w.canGoBack()) w.goBack() else if (!t.isHome) goHome()
+        when {
+            w != null && w.canGoBack() -> w.goBack()
+            // Raiz do histórico: fecha a aba e volta pra anterior, em vez de apagar a aba
+            tabs.tabs.size > 1 -> closeTab(t)
+            else -> goHome()
+        }
     }
 
     private fun goHome() {
         val t = current ?: return
-        t.isHome = true; t.url = ""; t.title = ""
+        // Só troca a tela: mantém endereço, título e histórico da WebView intactos
+        t.isHome = true
         t.media.clear(); t.playerMedia = null
         showTab(t)
     }

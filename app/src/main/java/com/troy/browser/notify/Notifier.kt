@@ -108,6 +108,7 @@ object Notifier {
             .build()
 
     fun update(context: Context, item: DownloadEntity, live: DownloadCenter.Live?) {
+        if (item.isPrivate) return  // download privado nunca aparece em notificação
         if (!canNotify(context)) return
         NotificationManagerCompat.from(context).notify(item.id.toInt() + 10_000, taskNotification(context, item, live))
     }
@@ -117,6 +118,7 @@ object Notifier {
     }
 
     fun finished(context: Context, item: DownloadEntity) {
+        if (item.isPrivate) return  // download privado nunca aparece em notificação
         if (!canNotify(context)) return
         val (title, text) = when (item.status) {
             DownloadEntity.STATUS_DONE -> context.getString(R.string.state_done) to "${item.fileName} · ${Formatters.size(item.receivedBytes)}"
