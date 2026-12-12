@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -86,7 +88,7 @@ val decodeDebugKeystore by tasks.registering {
     val out = file("debug.keystore")
     onlyIf { b64.exists() && !out.exists() }
     doLast {
-        out.writeBytes(java.util.Base64.getMimeDecoder().decode(b64.readText()))
+        out.writeBytes(Base64.getMimeDecoder().decode(b64.readText()))
     }
 }
 tasks.named("preBuild") { dependsOn(decodeDebugKeystore) }
