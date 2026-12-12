@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="5dp"
+    android:background="@drawable/bg_card"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <FrameLayout android:layout_width="64dp" android:layout_height="64dp" android:background="@drawable/bg_icon_tile">
+            <ImageView android:id="@+id/dlThumb" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="centerCrop" />
+            <TextView android:id="@+id/dlExt" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:gravity="center" android:textColor="?attr/trTextSecondary" android:textSize="13sp" android:textStyle="bold" />
+            <ImageView android:id="@+id/dlPlayBadge" android:layout_width="24dp" android:layout_height="24dp"
+                android:layout_gravity="center" android:src="@drawable/ic_play" android:tint="?attr/trTextPrimary" android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/dlName" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="middle" android:maxLines="2" android:textColor="?attr/trTextPrimary" android:textSize="14sp" />
+            <TextView android:id="@+id/dlInfo" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:textColor="?attr/trTextSecondary" android:textSize="12sp" />
+        </LinearLayout>
+
+        <CheckBox android:id="@+id/dlCheck" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
+    </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/dlProgress" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" app:indicatorColor="?attr/trAccent" app:trackColor="?attr/trBorder"
+        app:trackCornerRadius="4dp" app:trackThickness="4dp" />
+
+    <TextView android:id="@+id/dlError" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textColor="?attr/trDanger" android:textSize="12sp" android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/dlActions" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:gravity="end" android:orientation="horizontal">
+        <ImageButton android:id="@+id/dlPlay" style="@style/Icon" android:src="@drawable/ic_play" android:contentDescription="Reproduzir" />
+        <ImageButton android:id="@+id/dlOpen" style="@style/Icon" android:src="@drawable/ic_open" android:contentDescription="Abrir" />
+        <ImageButton android:id="@+id/dlShare" style="@style/Icon" android:src="@drawable/ic_share" android:contentDescription="Compartilhar" />
+        <ImageButton android:id="@+id/dlPause" style="@style/Icon" android:src="@drawable/ic_pause" android:contentDescription="Pausar" />
+        <ImageButton android:id="@+id/dlResume" style="@style/Icon" android:src="@drawable/ic_play" android:contentDescription="Continuar" />
+        <ImageButton android:id="@+id/dlRetry" style="@style/Icon" android:src="@drawable/ic_refresh" android:contentDescription="Tentar novamente" />
+        <ImageButton android:id="@+id/dlCancel" style="@style/Icon" android:src="@drawable/ic_close" android:contentDescription="Cancelar" />
+        <ImageButton android:id="@+id/dlDelete" style="@style/Icon" android:src="@drawable/ic_delete" android:contentDescription="Excluir" />
+    </LinearLayout>
+</LinearLayout>

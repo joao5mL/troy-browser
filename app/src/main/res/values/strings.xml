@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Troy Browser</string>
+    <string name="channel_progress">Downloads em andamento</string>
+    <string name="channel_result">Downloads concluídos</string>
+    <string name="state_starting">Iniciando</string>
+    <string name="state_downloading">Baixando</string>
+    <string name="state_paused">Pausado</string>
+    <string name="state_done">Download concluído</string>
+    <string name="state_failed">Download falhou</string>
+    <string name="state_canceled">Download cancelado</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_resume">Continuar</string>
+    <string name="action_cancel">Cancelar</string>
+    <plurals name="active_downloads">
+        <item quantity="one">%d download ativo</item>
+        <item quantity="other">%d downloads ativos</item>
+    </plurals>
+    <string name="home_title">Pesquisar ou digitar endereço</string>
+    <string name="home_search">Pesquisar na web</string>
+    <string name="new_tab">Nova aba</string>
+    <string name="private_tab">Aba privada</string>
+</resources>

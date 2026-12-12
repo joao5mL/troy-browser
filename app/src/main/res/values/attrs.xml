@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="trBgMain" format="color" />
+    <attr name="trBgSecondary" format="color" />
+    <attr name="trSurface" format="color" />
+    <attr name="trSurfaceElevated" format="color" />
+    <attr name="trBorder" format="color" />
+    <attr name="trTextPrimary" format="color" />
+    <attr name="trTextSecondary" format="color" />
+    <attr name="trAccent" format="color" />
+    <attr name="trAccentDim" format="color" />
+    <attr name="trDanger" format="color" />
+    <attr name="trGradStart" format="color" />
+    <attr name="trGradEnd" format="color" />
+</resources>

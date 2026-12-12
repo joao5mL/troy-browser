@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/menuCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="10dp"
+    app:cardBackgroundColor="?attr/trSurfaceElevated"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="14dp"
+    app:strokeColor="?attr/trBorder"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/quickRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="8dp"
+            android:weightSum="5">
+            <ImageButton android:id="@+id/qForward" style="@style/QuickAction" android:contentDescription="Avançar" android:src="@drawable/ic_forward" />
+            <ImageButton android:id="@+id/qBookmark" style="@style/QuickAction" android:contentDescription="Favoritar" android:src="@drawable/ic_bookmark_border" />
+            <ImageButton android:id="@+id/qDownload" style="@style/QuickAction" android:contentDescription="Baixar vídeo" android:src="@drawable/ic_download" />
+            <ImageButton android:id="@+id/qShare" style="@style/QuickAction" android:contentDescription="Compartilhar" android:src="@drawable/ic_share" />
+            <ImageButton android:id="@+id/qReload" style="@style/QuickAction" android:contentDescription="Atualizar" android:src="@drawable/ic_refresh" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/menuList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="8dp" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

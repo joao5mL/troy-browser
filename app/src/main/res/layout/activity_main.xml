@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Barra superior: endereço, contador de abas e menu (estilo navegador moderno) -->
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/trBgSecondary"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="4dp"
+            android:paddingVertical="8dp">
+
+            <LinearLayout
+                android:id="@+id/addressPill"
+                android:layout_width="0dp"
+                android:layout_height="46dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_search"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="4dp">
+
+                <ImageView
+                    android:id="@+id/siteIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:src="@drawable/ic_globe"
+                    android:tint="?attr/trTextSecondary" />
+
+                <EditText
+                    android:id="@+id/addressInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/home_title"
+                    android:imeOptions="actionGo"
+                    android:importantForAutofill="no"
+                    android:inputType="textUri"
+                    android:maxLines="1"
+                    android:selectAllOnFocus="true"
+                    android:textColor="?attr/trTextPrimary"
+                    android:textColorHint="?attr/trTextSecondary"
+                    android:textSize="15sp" />
+
+                <ImageButton android:id="@+id/btnClear" style="@style/Icon" android:layout_width="38dp" android:layout_height="38dp"
+                    android:contentDescription="Limpar" android:src="@drawable/ic_close" android:visibility="gone" />
+                <ImageButton android:id="@+id/btnPaste" style="@style/Icon" android:layout_width="38dp" android:layout_height="38dp"
+                    android:contentDescription="Colar" android:src="@drawable/ic_paste" />
+                <ImageButton android:id="@+id/btnShield" style="@style/Icon" android:layout_width="38dp" android:layout_height="38dp"
+                    android:contentDescription="Bloqueador de anúncios" android:src="@drawable/ic_shield" android:tint="?attr/trAccent" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/btnTabs"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Abas">
+                <TextView
+                    android:id="@+id/tabCount"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tab_counter"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="?attr/trTextPrimary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <ImageButton android:id="@+id/btnMenu" style="@style/Icon"
+                android:contentDescription="Menu" android:src="@drawable/ic_more" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:indeterminate="false"
+            android:visibility="gone"
+            app:indicatorColor="?attr/trAccent"
+            app:trackColor="?attr/trBgSecondary"
+            app:trackThickness="2dp" />
+
+        <FrameLayout
+            android:id="@+id/contentFrame"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefresh"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+                <FrameLayout android:id="@+id/webContainer" android:layout_width="match_parent" android:layout_height="match_parent" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            <include android:id="@+id/home" layout="@layout/layout_home" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/suggestions"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_gradient"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Barra inferior opcional (Configurações › Aparência) -->
+        <LinearLayout
+            android:id="@+id/bottomBar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="?attr/trBgSecondary"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <ImageButton android:id="@+id/btnBack" style="@style/Icon" android:layout_width="0dp" android:layout_weight="1"
+                android:contentDescription="Voltar" android:src="@drawable/ic_back" />
+            <ImageButton android:id="@+id/btnForward" style="@style/Icon" android:layout_width="0dp" android:layout_weight="1"
+                android:contentDescription="Avançar" android:src="@drawable/ic_forward" />
+            <ImageButton android:id="@+id/btnHome" style="@style/Icon" android:layout_width="0dp" android:layout_weight="1"
+                android:contentDescription="Página inicial" android:src="@drawable/ic_home" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/fabMedia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="24dp"
+        android:text="Vídeo detectado"
+        android:textColor="?attr/trTextPrimary"
+        android:visibility="gone"
+        app:backgroundTint="?attr/trSurfaceElevated"
+        app:icon="@drawable/ic_download"
+        app:iconTint="?attr/trTextPrimary" />
+
+    <!-- Seletor de abas em tela cheia -->
+    <include android:id="@+id/tabsLayer" layout="@layout/layout_tabs" />
+
+    <FrameLayout
+        android:id="@+id/fullscreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:visibility="gone" />
+</FrameLayout>

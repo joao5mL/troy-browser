@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tabsRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="12dp">
+
+        <ImageButton
+            android:id="@+id/btnNewTabCard"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_new_tab"
+            android:contentDescription="Nova aba"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_add"
+            android:tint="?attr/trBgMain" />
+
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+
+        <ImageButton android:id="@+id/btnTabsDone" style="@style/Icon"
+            android:contentDescription="Fechar seletor" android:src="@drawable/ic_check" />
+        <ImageButton android:id="@+id/btnPrivateToggle" style="@style/Icon"
+            android:contentDescription="Alternar abas privadas" android:src="@drawable/ic_incognito" />
+        <ImageButton android:id="@+id/btnTabsMenu" style="@style/Icon"
+            android:contentDescription="Mais opções" android:src="@drawable/ic_more" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/tabsSearch"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_search"
+        android:hint="Pesquise nas abas"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:paddingHorizontal="18dp"
+        android:textColor="?attr/trTextPrimary"
+        android:textColorHint="?attr/trTextSecondary"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/tabsLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="4dp"
+        android:textColor="?attr/trTextSecondary"
+        android:textSize="12sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/tabsGrid"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="8dp"
+            android:paddingBottom="24dp" />
+        <TextView
+            android:id="@+id/tabsEmpty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="24dp"
+            android:textColor="?attr/trTextSecondary"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

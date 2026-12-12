@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingVertical="8dp">
+
+    <FrameLayout android:layout_width="56dp" android:layout_height="56dp" android:background="@drawable/bg_icon_tile">
+        <TextView android:id="@+id/shortcutLetter" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:textColor="?attr/trTextPrimary" android:textSize="20sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/shortcutIcon" android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center" />
+    </FrameLayout>
+
+    <TextView android:id="@+id/shortcutTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:ellipsize="end" android:gravity="center" android:maxLines="1"
+        android:textColor="?attr/trTextPrimary" android:textSize="12sp" />
+</LinearLayout>
